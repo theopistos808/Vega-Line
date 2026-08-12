@@ -1,0 +1,26 @@
+# frontend
+frontend/node_modules
+frontend/.next/
+frontend/out/
+frontend/build
+frontend/.vercel
+frontend/*.tsbuildinfo
+frontend/next-env.d.ts
+frontend/npm-debug.log*
+frontend/yarn-debug.log*
+frontend/yarn-error.log*
+frontend/.env*
+!frontend/.env.example
+
+# backend
+backend/venv/
+backend/__pycache__/
+backend/**/__pycache__/
+backend/*.pyc
+backend/.vercel
+backend/.env
+!backend/.env.example
+
+# misc
+.DS_Store
+*.pem

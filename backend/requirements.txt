@@ -1,0 +1,9 @@
+fastapi
+uvicorn[standard]
+yfinance
+pandas
+numpy
+scipy
+httpx
+anthropic
+python-dotenv
