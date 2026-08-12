@@ -8,6 +8,14 @@ interface LiveChannel {
   channelId: string;
 }
 
+function PlayIcon() {
+  return (
+    <svg width="9" height="9" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <path d="M6 4v16l14-8z" />
+    </svg>
+  );
+}
+
 // Official YouTube channels for institutions that livestream their own
 // press conferences. Matched against event title + country to stay tied
 // to a specific calendar event rather than showing an unrelated generic
@@ -45,9 +53,9 @@ export default function LiveEventVideo({ channel }: { channel: LiveChannel }) {
         onClick={() => setOpen(true)}
         title={`Watch ${channel.name} live when they're streaming this`}
         aria-label={`Watch ${channel.name} live`}
-        className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-zinc-600 text-[9px] text-zinc-400 transition-colors hover:border-red-500 hover:text-red-300"
+        className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-zinc-600 pl-[1px] text-zinc-400 transition-colors hover:border-red-500 hover:text-red-300"
       >
-        ▶
+        <PlayIcon />
       </button>
     );
   }

@@ -12,6 +12,14 @@ function formatDate(iso: string) {
   return d.toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric", timeZone: "UTC" });
 }
 
+function LightningIcon() {
+  return (
+    <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <path d="M13 2 3 14h7l-1 8 11-14h-8l1-6z" />
+    </svg>
+  );
+}
+
 function ImpactBadge({ impact, source }: { impact: string | null; source: string }) {
   if (source === "gdelt") {
     return (
@@ -70,9 +78,9 @@ function EventBrief({ event, ticker }: { event: CalendarEventItem; ticker: strin
         onClick={generate}
         title="Generate AI brief"
         aria-label="Generate AI brief"
-        className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-zinc-600 text-[10px] font-semibold text-zinc-400 transition-colors hover:border-sky-500 hover:text-sky-300"
+        className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-zinc-600 text-zinc-400 transition-colors hover:border-sky-500 hover:text-sky-300"
       >
-        ⚡
+        <LightningIcon />
       </button>
     );
   }
@@ -96,9 +104,9 @@ function EventBrief({ event, ticker }: { event: CalendarEventItem; ticker: strin
         onClick={() => setState({ status: "done", text: state.text })}
         title="Show AI brief"
         aria-label="Show AI brief"
-        className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-zinc-600 text-[10px] font-semibold text-zinc-400 transition-colors hover:border-sky-500 hover:text-sky-300"
+        className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-zinc-600 text-zinc-400 transition-colors hover:border-sky-500 hover:text-sky-300"
       >
-        ⚡
+        <LightningIcon />
       </button>
     );
   }

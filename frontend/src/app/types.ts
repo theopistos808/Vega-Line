@@ -15,6 +15,28 @@ export interface CalendarResponse {
   warnings: string[];
 }
 
+export interface CpiImpliedMove {
+  nextCpiDate: string;
+  referenceMonth: string;
+  expiration: string;
+  spot: number;
+  straddlePrice: number;
+  impliedMovePct: number;
+}
+
+export interface CpiHistoricalMove {
+  date: string;
+  referenceMonth: string;
+  movePct: number;
+}
+
+export interface CpiMoveResponse {
+  ticker: string;
+  impliedMove: CpiImpliedMove | null;
+  historicalMoves: CpiHistoricalMove[];
+  warnings: string[];
+}
+
 export interface GexResponse {
   ticker: string;
   expiration: string;
@@ -28,6 +50,7 @@ export interface GexResponse {
   totalGex: number;
   ivRank: number;
   ivRankIsMocked: boolean;
+  ivRankSource: string;
   currentIv: number;
   skew25d: number | null;
   dataSource: "tradier" | "yfinance";

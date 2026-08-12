@@ -10,6 +10,7 @@ load_dotenv()
 
 from .ai_brief import build_context, build_panel_context, generate_event_brief, generate_panel_explanation, is_configured
 from .calendar_data import build_calendar
+from .cpi_move import compute_historical_moves, compute_implied_move
 from .gex import compute_gex
 
 app = FastAPI(title="Vega Line API")
@@ -55,6 +56,7 @@ def get_gex(ticker: str = "QQQ"):
         "totalGex": result.total_gex,
         "ivRank": result.iv_rank,
         "ivRankIsMocked": result.iv_rank_is_mocked,
+        "ivRankSource": result.iv_rank_source,
         "currentIv": result.current_iv,
         "skew25d": result.skew_25d,
         "dataSource": result.data_source,
@@ -66,6 +68,19 @@ def get_gex(ticker: str = "QQQ"):
 def get_calendar(expiration: Optional[str] = None):
     warnings: list[str] = []
     return build_calendar(expiration, warnings)
+
+
+@app.get("/api/cpi-move")
+def get_cpi_move(ticker: str = "QQQ"):
+    warnings: list[str] = []
+    implied = compute_implied_move(ticker, warnings)
+    historical = compute_historical_moves(ticker, warnings)
+    return {
+        "ticker": ticker,
+        "impliedMove": implied,
+        "historicalMoves": historical,
+        "warnings": warnings,
+    }
 
 
 class EventBriefRequest(BaseModel):

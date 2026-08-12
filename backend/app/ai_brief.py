@@ -35,8 +35,9 @@ not present in the JSON.
 - If the JSON does not include historical comparable-event data (check the \
 `historicalComparableEvents` field), say plainly that this dashboard doesn't have that history wired \
 up yet. Do not improvise a plausible-sounding substitute.
-- If `ivRankIsMocked` is true, do not present the IV rank as a precise real reading. Call it an \
-approximate, placeholder band.
+- IV rank is computed from CBOE's real VXN index (Nasdaq-100 implied vol), so treat it as a real \
+reading unless `ivRankIsMocked` is true, in which case the VXN fetch failed this request. Say plainly \
+that IV rank isn't available right now rather than presenting a number for it.
 - Explain what the event is in a few words for a newer trader, then connect it to the *current* \
 positioning numbers you were given (IV rank, skew, flip strike, spot). This is the "why does this \
 number look the way it does" connective tissue the dashboard exists to provide.
@@ -55,8 +56,9 @@ Length and style, no exceptions:
 Ground rules, no exceptions:
 - Only use numbers and facts given to you in the JSON context below. Never invent, estimate, or \
 recall from general knowledge any number not present in the JSON.
-- If `ivRankIsMocked` is true, do not present the IV rank as a precise real reading. Call it an \
-approximate, placeholder band, and say historical IV isn't wired up to a real source yet.
+- IV rank is computed from CBOE's real VXN index (Nasdaq-100 implied vol), so treat it as a real \
+reading unless `ivRankIsMocked` is true, in which case the VXN fetch failed this request. Say plainly \
+that IV rank isn't available right now rather than presenting a number for it.
 - If `gammaFlipStrike` is null, say plainly that no flip level was found within the scanned strike \
 range near spot. Do not guess at one.
 - Focus only on the panel named in `panel` (one of: gex, flip, iv_rank, skew). Briefly define the \

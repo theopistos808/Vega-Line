@@ -11,6 +11,8 @@ export const GLOSSARY: Record<string, string> = {
   delta: "how much an option's price changes for a $1 move in the underlying.  commonly used as a estimate for the option's probability of expiring in-the-money.",
   "open interest": "open interest:  total outstanding option contracts at a given strike that haven't been closed or exercised,  exposing areas of liquidity.",
   "vega window": "tool that isolates how price reacts to shifts in IV across isolated time frames.",
+  straddle: "buying a call and a put at the same strike and expiration.  its price is the market's own estimate of how far the underlying will move by that expiration.",
+  "implied move": "the price move a straddle implies, straddle price divided by spot price, expressed as a percent.",
 };
 
 export function lookupTerm(term: string): string | undefined {

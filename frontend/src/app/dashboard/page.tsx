@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import CpiImpliedMoveCard from "../components/CpiImpliedMoveCard";
 import EventVegaCalendar from "../components/EventVegaCalendar";
 import ExplainButton from "../components/ExplainButton";
 import GexChart from "../components/GexChart";
@@ -217,6 +218,7 @@ export default function DashboardPage() {
               <p className="mt-2 text-xs text-zinc-600">
                 Approximation using standard retail methodology (OI × gamma × 100 × spot). Directional, not exact.
                 Y-axis uses a signed-sqrt scale so outsized round-strike OI doesn&apos;t flatten the rest of the chart. Hover a bar for the real value.
+                <span className="text-amber-500"> Amber</span> bars are the strikes with the most concentrated gamma, the levels most likely to matter for dealer hedging flows.
               </p>
               <ExplainButton panel="gex" ticker={data.ticker} />
             </div>
@@ -230,6 +232,8 @@ export default function DashboardPage() {
               />
               <SkewReadout skew={data.skew25d} ticker={data.ticker} />
             </div>
+
+            <CpiImpliedMoveCard ticker={data.ticker} />
 
             {calendarError && (
               <div className="rounded-lg border border-red-900 bg-red-950/40 p-4 text-sm text-red-300">

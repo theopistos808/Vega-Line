@@ -51,12 +51,11 @@ def fetch_expirations(ticker: str) -> list[str]:
     return dates
 
 
-def fetch_chain(ticker: str, expiration: str) -> tuple[pd.DataFrame, pd.DataFrame]:
+def _fetch_raw_chain(ticker: str, expiration: str) -> pd.DataFrame:
     data = _get("/markets/options/chains", {"symbol": ticker, "expiration": expiration, "greeks": "true"})
     options = data.get("options", {}).get("option")
     if not options:
-        empty = pd.DataFrame(columns=CHAIN_COLUMNS)
-        return empty.copy(), empty.copy()
+        return pd.DataFrame(columns=["strike", "option_type", "openInterest", "iv", "gamma_calc", "delta_calc", "bid", "ask", "last"])
     if isinstance(options, dict):
         options = [options]
 
@@ -71,9 +70,34 @@ def fetch_chain(ticker: str, expiration: str) -> tuple[pd.DataFrame, pd.DataFram
                 "iv": greeks.get("mid_iv") or greeks.get("smv_vol") or 0.0,
                 "gamma_calc": greeks.get("gamma") or 0.0,
                 "delta_calc": greeks.get("delta") or 0.0,
+                "bid": o.get("bid") or 0.0,
+                "ask": o.get("ask") or 0.0,
+                "last": o.get("last") or 0.0,
             }
         )
-    df = pd.DataFrame(rows)
+    return pd.DataFrame(rows)
+
+
+def fetch_chain(ticker: str, expiration: str) -> tuple[pd.DataFrame, pd.DataFrame]:
+    df = _fetch_raw_chain(ticker, expiration)
+    if df.empty:
+        empty = pd.DataFrame(columns=CHAIN_COLUMNS)
+        return empty.copy(), empty.copy()
     calls = df[df["option_type"] == "call"][CHAIN_COLUMNS].reset_index(drop=True)
     puts = df[df["option_type"] == "put"][CHAIN_COLUMNS].reset_index(drop=True)
+    return calls, puts
+
+
+PRICE_COLUMNS = ["strike", "bid", "ask", "last"]
+
+
+def fetch_chain_prices(ticker: str, expiration: str) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Same chain fetch as fetch_chain, but keeping bid/ask/last instead
+    of Greeks — for pricing things like straddle cost rather than GEX."""
+    df = _fetch_raw_chain(ticker, expiration)
+    if df.empty:
+        empty = pd.DataFrame(columns=PRICE_COLUMNS)
+        return empty.copy(), empty.copy()
+    calls = df[df["option_type"] == "call"][PRICE_COLUMNS].reset_index(drop=True)
+    puts = df[df["option_type"] == "put"][PRICE_COLUMNS].reset_index(drop=True)
     return calls, puts

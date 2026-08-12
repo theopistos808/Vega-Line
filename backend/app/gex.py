@@ -5,6 +5,7 @@ approximation (OI * gamma * 100 * spot), not a market-maker-accurate
 figure — it assumes all OI is dealer-short calls / dealer-long puts,
 which is not always true. Treat as directional.
 """
+import time
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from typing import Optional
@@ -33,6 +34,7 @@ class GexResult:
     total_gex: float
     iv_rank: float
     iv_rank_is_mocked: bool
+    iv_rank_source: str
     current_iv: float
     skew_25d: Optional[float]
     data_source: str
@@ -72,18 +74,45 @@ def _spot_price(ticker_obj: yf.Ticker, warnings: list) -> float:
     return float(hist["Close"].iloc[-1])
 
 
-def _mock_iv_rank(current_iv: float) -> float:
-    """Historical IV isn't wired yet (spec: stub until a real source is
-    added). Synthesize a plausible 1yr band around current IV so the UI
-    has something to render, clearly flagged as mocked."""
-    rng = np.random.default_rng(seed=42)
-    synthetic_year = current_iv * (1 + rng.normal(0, 0.25, 252))
-    synthetic_year = np.clip(synthetic_year, 0.05, None)
-    lo, hi = synthetic_year.min(), synthetic_year.max()
+VXN_CACHE_TTL_SECONDS = 6 * 60 * 60
+_vxn_cache: Optional[tuple[float, np.ndarray]] = None
+
+
+def _fetch_vxn_history() -> np.ndarray:
+    """CBOE's VXN is a real, published implied-volatility index for the
+    Nasdaq-100 (the VIX equivalent for NDX/QQQ), so it's a genuine
+    historical-IV series rather than something fabricated. Cached for a
+    few hours since it only updates once a day."""
+    global _vxn_cache
+    now = time.monotonic()
+    if _vxn_cache is not None and (now - _vxn_cache[0]) < VXN_CACHE_TTL_SECONDS:
+        return _vxn_cache[1]
+
+    hist = yf.Ticker("^VXN").history(period="1y")
+    if hist.empty:
+        raise ValueError("yfinance returned no ^VXN history")
+    values = (hist["Close"].to_numpy() / 100.0)  # VXN is quoted in vol points, e.g. 22.4 -> 0.224
+    _vxn_cache = (now, values)
+    return values
+
+
+def _compute_iv_rank(current_iv: float, warnings: list[str]) -> tuple[float, bool, str]:
+    """Rank the live chain's current IV against CBOE's real trailing-1yr
+    VXN range. Returns (rank 0-100, is_mocked, source_label). Never falls
+    back to a fabricated number — if the real series can't be fetched,
+    iv_rank is left at 0 and is_mocked=True signals the reading isn't
+    usable, rather than silently faking a plausible-looking one."""
+    try:
+        history = _fetch_vxn_history()
+    except Exception as e:
+        warnings.append(f"Could not fetch VXN history for IV rank ({e}). IV rank unavailable this request.")
+        return 0.0, True, "unavailable"
+
+    lo, hi = float(history.min()), float(history.max())
     if hi == lo:
-        return 50.0
+        return 50.0, False, "vxn_1y"
     rank = (current_iv - lo) / (hi - lo) * 100
-    return float(np.clip(rank, 0, 100))
+    return float(np.clip(rank, 0, 100)), False, "vxn_1y"
 
 
 def compute_gex(ticker: str = "QQQ") -> GexResult:
@@ -193,7 +222,10 @@ def _build_result(
 
     skew = _compute_skew(calls, puts)
 
-    iv_rank = _mock_iv_rank(current_iv) if current_iv > 0 else 0.0
+    if current_iv > 0:
+        iv_rank, iv_rank_is_mocked, iv_rank_source = _compute_iv_rank(current_iv, warnings)
+    else:
+        iv_rank, iv_rank_is_mocked, iv_rank_source = 0.0, True, "unavailable"
 
     return GexResult(
         ticker=ticker,
@@ -207,7 +239,8 @@ def _build_result(
         flip_strike=flip_strike,
         total_gex=float(merged["net_gex"].sum()),
         iv_rank=iv_rank,
-        iv_rank_is_mocked=True,
+        iv_rank_is_mocked=iv_rank_is_mocked,
+        iv_rank_source=iv_rank_source,
         current_iv=current_iv,
         skew_25d=skew,
         data_source=data_source,
